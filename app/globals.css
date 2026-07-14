@@ -1,26 +1,44 @@
 @import "tailwindcss";
 
+/* لوحة دافئة هادئة. لا أحمر في أي مكان — ولا حتى للأخطاء (CLAUDE.md §1) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --bg: #faf6f0; /* كريمي دافئ */
+  --surface: #ffffff;
+  --ink: #2b2622; /* بني داكن بدل الأسود الصلب */
+  --muted: #8a7f74;
+  --line: #e9e0d4;
+  --accent: #a16a2f; /* عنبري/كراميل دافئ */
+  --accent-ink: #ffffff;
+  --accent-soft: #f4e8d8;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #1e1a16;
+    --surface: #292420;
+    --ink: #ece5dc;
+    --muted: #a3988b;
+    --line: #3c342b;
+    --accent: #d9a860;
+    --accent-ink: #2b2115;
+    --accent-soft: #3a2f21;
   }
 }
 
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --font-sans: var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
 }
