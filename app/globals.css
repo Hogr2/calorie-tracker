@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
-/* لوحة دافئة هادئة. لا أحمر في أي مكان — ولا حتى للأخطاء (CLAUDE.md §1) */
+/* لوحة دافئة هادئة. لا أحمر في أي مكان — ولا حتى للأخطاء (CLAUDE.md §1).
+   وضع فاتح فقط: لا يوجد وضع داكن، قرار محسوم في docs/DESIGN.md §4 —
+   لا تضف prefers-color-scheme: dark دون تعليمات صريحة. */
 :root {
-  --bg: #faf6f0; /* كريمي دافئ */
+  --bg: #faf6f0; /* كريمي دافئ — أرضية عمود المحتوى */
+  --bg-outer: #f1e9dc; /* أعمق قليلاً — يظهر خارج العمود على الشاشات العريضة فقط */
   --surface: #ffffff;
   --ink: #2b2622; /* بني داكن بدل الأسود الصلب */
   --muted: #8a7f74;
@@ -12,21 +15,9 @@
   --accent-soft: #f4e8d8;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #1e1a16;
-    --surface: #292420;
-    --ink: #ece5dc;
-    --muted: #a3988b;
-    --line: #3c342b;
-    --accent: #d9a860;
-    --accent-ink: #2b2115;
-    --accent-soft: #3a2f21;
-  }
-}
-
 @theme inline {
   --color-bg: var(--bg);
+  --color-bg-outer: var(--bg-outer);
   --color-surface: var(--surface);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
@@ -37,8 +28,12 @@
   --font-sans: var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
 }
 
+/* تصحيح الشاشات العريضة (DESIGN.md §4): الأرضية خارج عمود المحتوى أعمق
+   قليلاً حتى لا تتحول الكريمة الممتدة إلى جدار من الضوء على سطح المكتب.
+   عمود المحتوى نفسه (في layout.tsx) يحمل bg-bg، وعلى الجوال يملأ الشاشة
+   فلا يُرى الخارج إطلاقاً. */
 body {
-  background: var(--bg);
+  background: var(--bg-outer);
   color: var(--ink);
   font-family: var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
 }

@@ -25,7 +25,9 @@ export default function RootLayout({
       className={`${plexArabic.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans" suppressHydrationWarning>
-        {children}
+        {/* عمود المحتوى الكريمي: على الجوال يملأ الشاشة، وعلى الشاشات
+            العريضة يجلس على أرضية أعمق قليلاً (DESIGN.md §4) */}
+        <div className="mx-auto w-full max-w-md flex-1 bg-bg">{children}</div>
       </body>
     </html>
   );
