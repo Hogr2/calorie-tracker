@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import "./globals.css";
 
@@ -11,6 +11,26 @@ const plexArabic = IBM_Plex_Sans_Arabic({
 export const metadata: Metadata = {
   title: "سعرات",
   description: "دفتر سعرات شخصي",
+  manifest: "/manifest.json",
+  icons: {
+    // iOS يقرأ أيقونة الشاشة الرئيسية من هذا الوسم فقط، لا من manifest
+    apple: "/apple-touch-icon.png",
+    icon: [{ url: "/favicon.ico", sizes: "32x32" }],
+  },
+  appleWebApp: {
+    capable: true, // يُصدر mobile-web-app-capable (المعيار الحديث)
+    statusBarStyle: "default",
+    title: "سعرات",
+  },
+  other: {
+    // النسخة القديمة بالبادئة apple- احتياطاً لإصدارات iOS الأقدم
+    "apple-mobile-web-app-capable": "yes",
+  },
+};
+
+export const viewport: Viewport = {
+  // كريمة DESIGN.md — قيمة واحدة فاتحة، لا وضع داكن
+  themeColor: "#faf6f0",
 };
 
 export default function RootLayout({
