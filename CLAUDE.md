@@ -134,11 +134,16 @@ The build output is authoritative:
 
 ### 3.5 Categories come from one place
 
-The canonical list lives in `lib/categories.ts`. There are exactly **eight**:
+The canonical list lives in `lib/categories.ts`. There are exactly **twelve**:
 
 ```
-نشويات، لحوم، بحريات، مخبوزات، حلويات، سناكس، مشروبات، أطباق رئيسية
+نشويات، لحوم، بحريات، مخبوزات، حلويات، سناكس، مشروبات، أطباق رئيسية،
+خضار، فواكه، ألبان وبيض، معلّبات
 ```
+
+(The first eight are the original set — existing rows depend on them; the last
+four were added later. `foods.category` has **no CHECK constraint** — verified
+empirically — so widening the list is a code-only change.)
 
 Never introduce a new category string inline. Never use slashes or compound
 labels (`حلويات / شعبي` is **wrong**). Validate category server-side against
@@ -174,6 +179,7 @@ components. **Do not remove it.**
 | `calories_per_100g` | numeric NOT NULL | grams is the base unit |
 | `notes` | text | free text, e.g. origin of the number |
 | `is_estimate` | boolean NOT NULL DEFAULT false | see below |
+| `is_archived` | boolean NOT NULL DEFAULT false | soft delete: hidden from the meal picker, history unaffected |
 | `created_at` | timestamptz | `now()` |
 
 **`portions`** — named shortcuts on top of grams

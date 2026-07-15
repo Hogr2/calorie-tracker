@@ -31,6 +31,7 @@ export default async function Home() {
     supabase
       .from("foods")
       .select("id, name_ar, category, is_estimate")
+      .eq("is_archived", false) // المؤرشف يختفي من المنتقي، لا من السجل
       .order("category")
       .order("name_ar"),
     supabase.from("portions").select("food_id, label, grams"),

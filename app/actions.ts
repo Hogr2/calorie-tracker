@@ -154,6 +154,90 @@ export async function deletePortion(formData: FormData) {
   revalidatePath("/");
 }
 
+export async function archiveFood(formData: FormData) {
+  await requireAuth();
+
+  const id = String(formData.get("id") ?? "");
+  if (!id) {
+    throw new Error("معرّف غير صالح");
+  }
+
+  const supabase = createServiceClient();
+  const { error } = await supabase
+    .from("foods")
+    .update({ is_archived: true })
+    .eq("id", id);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/");
+  // ?undo= تعرض شريحة «تراجع» الهادئة في /admin
+  redirect(`/admin?undo=${id}`);
+}
+
+export async function unarchiveFood(formData: FormData) {
+  await requireAuth();
+
+  const id = String(formData.get("id") ?? "");
+  if (!id) {
+    throw new Error("معرّف غير صالح");
+  }
+
+  const supabase = createServiceClient();
+  const { error } = await supabase
+    .from("foods")
+    .update({ is_archived: false })
+    .eq("id", id);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/");
+  redirect("/admin");
+}
+
+export async function deleteFood(formData: FormData) {
+  await requireAuth();
+
+  const id = String(formData.get("id") ?? "");
+  if (!id) {
+    throw new Error("معرّف غير صالح");
+  }
+
+  const supabase = createServiceClient();
+
+  // حماية من جهة الخادم (الواجهة تخفي الزر أصلاً): أكلة مستخدمة في أي
+  // وجبة لا تُحذف نهائياً — سجلّها يعتمد عليها. وقاعدة البيانات نفسها
+  // ترفض أيضاً عبر ON DELETE RESTRICT كخط دفاع أخير.
+  const { data: used, error: usedError } = await supabase
+    .from("entries")
+    .select("id")
+    .eq("food_id", id)
+    .limit(1);
+
+  if (usedError) {
+    throw new Error(usedError.message);
+  }
+  if (used && used.length > 0) {
+    throw new Error("مستخدمة في وجبات سابقة — تبقى مؤرشفة");
+  }
+
+  // حصص الأكلة تُحذف معها تلقائياً (ON DELETE CASCADE) — مقصود
+  const { error } = await supabase.from("foods").delete().eq("id", id);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/");
+}
+
 export async function deleteEntry(formData: FormData) {
   await requireAuth();
 
