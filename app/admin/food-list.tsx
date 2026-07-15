@@ -8,6 +8,7 @@ import {
   deletePortion,
 } from "@/app/actions";
 import CategorySelect from "@/app/admin/category-select";
+import { arabicIncludes } from "@/lib/arabic";
 
 export type FoodItem = {
   id: string;
@@ -155,7 +156,16 @@ export default function FoodList({
   const [editingId, setEditingId] = useState<string | null>(null);
   // طلب فتح بطاقة أخرى بينما الحالية فيها تعديلات غير محفوظة
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
   const dirtyRef = useRef(false);
+
+  // ترشيح في الذاكرة فقط — لا استعلامات مع الكتابة. البطاقة المفتوحة
+  // للتعديل تبقى ظاهرة دائماً حتى لا يفكّكها الترشيح ويضيع تعديل غير محفوظ
+  const visibleFoods = query.trim()
+    ? foods.filter(
+        (f) => f.id === editingId || arabicIncludes(f.name_ar, query)
+      )
+    : foods;
 
   function requestEdit(id: string) {
     if (editingId && editingId !== id && dirtyRef.current) {
@@ -182,7 +192,31 @@ export default function FoodList({
 
   return (
     <div className="space-y-4">
-      {foods.map((food) => {
+      <div className="relative">
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="ابحثي عن أكلة…"
+          className="w-full h-12 rounded-xl border border-line bg-surface ps-3 pe-12 text-base"
+        />
+        {query !== "" && (
+          <button
+            type="button"
+            onClick={() => setQuery("")}
+            aria-label="مسح البحث"
+            className="absolute end-0 top-0 h-12 w-12 inline-flex items-center justify-center text-muted"
+          >
+            ✕
+          </button>
+        )}
+      </div>
+
+      {visibleFoods.length === 0 && (
+        <p className="text-sm text-muted px-1">لا فيه نتائج</p>
+      )}
+
+      {visibleFoods.map((food) => {
         const foodPortions = portions.filter((p) => p.food_id === food.id);
         const editing = editingId === food.id;
 
