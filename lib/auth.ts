@@ -6,6 +6,11 @@ import { redirect } from "next/navigation";
 const COOKIE_NAME = "session";
 const MAX_AGE_SECONDS = 365 * 24 * 60 * 60; // سنة
 
+// يسمح بفارق توقيت بسيط بين جهاز الإصدار وجهاز التحقق (clock skew):
+// توكن يبدو صادراً "من المستقبل" بثوانٍ قليلة يُقبل. لا علاقة له بعمر
+// الجلسة الأقصى — الحد الأعلى (MAX_AGE_SECONDS) يبقى كما هو تماماً.
+const CLOCK_SKEW_SECONDS = 5;
+
 function sessionSecret(): string {
   const secret = process.env.SESSION_SECRET;
   if (!secret) {
@@ -70,7 +75,7 @@ export async function getSession(): Promise<boolean> {
     const iat = Number(data?.iat);
     if (!Number.isFinite(iat)) return false;
     const ageSeconds = Math.floor(Date.now() / 1000) - iat;
-    return ageSeconds >= 0 && ageSeconds <= MAX_AGE_SECONDS;
+    return ageSeconds >= -CLOCK_SKEW_SECONDS && ageSeconds <= MAX_AGE_SECONDS;
   } catch {
     return false;
   }
