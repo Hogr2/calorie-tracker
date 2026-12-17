@@ -9,7 +9,12 @@ import type { NextRequest } from "next/server";
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (pathname === "/login") {
+  // بلا قاعدة بيانات لا يوجد ما يُحمى (انظر requireAuth)
+  const hasDatabase =
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+    process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (pathname === "/login" || !hasDatabase) {
     return NextResponse.next();
   }
 
@@ -21,7 +26,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // يستثني: /login، ملفات Next الداخلية، الأيقونة، وأي ملف ساكن له امتداد
+  // يستثني: /login و/enter و/app-manifest، مسار /api/keep-alive (محمي بـ CRON_SECRET)، ملفات Next الداخلية، الأيقونة، وأي ملف ساكن له امتداد
   // (لاحقاً: أضف manifest الـ PWA وservice worker هنا عند بنائهما)
-  matcher: ["/((?!_next|login|favicon\\.ico|.*\\..*).*)"],
+  matcher: ["/((?!_next|login|api/keep-alive$|enter$|app-manifest$|favicon\\.ico|.*\\..*).*)"],
 };

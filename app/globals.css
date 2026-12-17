@@ -1,8 +1,7 @@
 @import "tailwindcss";
 
-/* لوحة دافئة هادئة. لا أحمر في أي مكان — ولا حتى للأخطاء (CLAUDE.md §1).
-   وضع فاتح فقط: لا يوجد وضع داكن، قرار محسوم في docs/DESIGN.md §4 —
-   لا تضف prefers-color-scheme: dark دون تعليمات صريحة. */
+/* لوحة دافئة هادئة. وضع فاتح فقط: لا يوجد وضع داكن، قرار محسوم في
+   docs/DESIGN.md §4 — لا تضف prefers-color-scheme: dark دون تعليمات صريحة. */
 :root {
   --bg: #faf6f0; /* كريمي دافئ — أرضية عمود المحتوى */
   --bg-outer: #f1e9dc; /* أعمق قليلاً — يظهر خارج العمود على الشاشات العريضة فقط */
@@ -36,4 +35,77 @@ body {
   background: var(--bg-outer);
   color: var(--ink);
   font-family: var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ── حركات هادئة ─────────────────────────────────────────────
+   بنفس مزاج التطبيق: قصيرة (150–500ms)، ease-out، بلا قفز ولا وميض.
+   كل شيء يُعطَّل عند تفعيل «تقليل الحركة» في نظام المستخدمة. */
+
+/* دخول الصفحة: خفوت مع صعود طفيف — تُطبَّق على <main> في كل صفحة */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-in {
+  animation: rise-in 0.3s ease-out both;
+}
+
+/* دخول عنصر قائمة جديد (الوجبة المضافة للتو): العناصر القديمة لا تعيد
+   الحركة لأن React يعيد استخدامها بمفاتيحها */
+.card-in {
+  animation: rise-in 0.25s ease-out both;
+}
+
+/* لوحات منبثقة صغيرة (منتقي الأكلات): دخول أسرع وأقصر من الصفحات */
+.panel-in {
+  animation: rise-in 0.18s ease-out both;
+}
+
+/* تعبئة المؤشرات تنساب عند تغير القيمة بعد إضافة وجبة */
+.progress-fill {
+  transition: width 0.5s ease;
+}
+
+.ring-fill {
+  transition: stroke-dasharray 0.5s ease;
+}
+
+/* ملمس تفاعلي موحّد: الأزرار والروابط تنكمش انكماشة خفيفة عند الضغط */
+button,
+a {
+  transition:
+    transform 0.15s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+button:active,
+a:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-in,
+  .card-in,
+  .panel-in {
+    animation: none;
+  }
+  .progress-fill,
+  .ring-fill,
+  button,
+  a {
+    transition: none;
+  }
+  button:active,
+  a:active {
+    transform: none;
+  }
 }

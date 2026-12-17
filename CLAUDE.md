@@ -332,3 +332,21 @@ Report:
 - **Stale state after adding a meal.** The food dropdown resets, but the
   portion buttons and the `تقديري` marker from the previous selection stay on
   screen. Reset the whole form together.
+
+### Food list file and offline mode
+
+- `data/foods.ts` is the food list edited on GitHub. New lines are copied into
+  Supabase once by `lib/catalog.ts`; `catalog_synced` remembers them so foods
+  the user deleted or renamed never come back.
+- When Supabase does not answer, `/` renders `app/offline-home.tsx`: foods come
+  from the file and entries are kept in `localStorage`. `app/offline-sync.tsx`
+  moves them to Supabase when it returns.
+- With no Supabase variables set, the same screen runs as a phone-only notebook
+  (`hasDatabase()` in `lib/supabase.ts`): no outage notice, home page only.
+
+### No login screen
+
+There is no password. Without Supabase the app is simply open (data lives on the
+phone). With Supabase, the private link `/enter?k=ACCESS_KEY` (24+ characters;
+falls back to `APP_PASSWORD` when unset) starts a one-year session; every other visitor sees `/login`, which has no form.
+Never remove `requireAuth()`: it is what keeps strangers out of her log.

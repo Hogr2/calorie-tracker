@@ -1,8 +1,15 @@
-import Link from "next/link";
-import { createServiceClient } from "@/lib/supabase";
+import { redirect } from "next/navigation";
+import { createServiceClient, hasDatabase } from "@/lib/supabase";
 import { requireAuth } from "@/lib/auth";
-import { addFood, unarchiveFood, deleteFood } from "@/app/actions";
+import { addFood, unarchiveFood, deleteFood, updateSettings } from "@/app/actions";
+import {
+  DEFAULT_PROGRESS_STYLE,
+  PROGRESS_STYLES,
+  PROGRESS_STYLE_LABELS,
+} from "@/lib/settings";
 import CategorySelect from "@/app/admin/category-select";
+import Header from "@/app/header";
+import DatabaseDown from "@/app/database-down";
 import FoodList, { FoodItem, PortionItem } from "@/app/admin/food-list";
 import UndoChip from "@/app/admin/undo-chip";
 
@@ -19,11 +26,12 @@ export default async function AdminPage({
   searchParams: Promise<{ undo?: string }>;
 }) {
   await requireAuth();
+  if (!hasDatabase()) redirect("/");
 
   const { undo } = await searchParams;
   const supabase = createServiceClient();
 
-  const [foodsRes, portionsRes, usageRes] = await Promise.all([
+  const [foodsRes, portionsRes, usageRes, settingsRes] = await Promise.all([
     supabase
       .from("foods")
       .select("id, name_ar, category, calories_per_100g, is_estimate, is_archived, notes")
@@ -32,15 +40,17 @@ export default async function AdminPage({
     supabase.from("portions").select("id, food_id, label, grams"),
     // استعلام واحد لكل الاستخدام — لا استعلام لكل أكلة (N+1)
     supabase.from("entries").select("food_id"),
+    supabase
+      .from("settings")
+      .select("daily_min, daily_max, progress_style")
+      .eq("id", 1)
+      .maybeSingle(),
   ]);
 
   const error = foodsRes.error ?? portionsRes.error ?? usageRes.error;
   if (error) {
-    return (
-      <main className="mx-auto w-full max-w-md px-5 py-8">
-        <p className="text-muted">تعذّر تحميل البيانات: {error.message}</p>
-      </main>
-    );
+    console.error("supabase:", error.message);
+    return <DatabaseDown />;
   }
 
   const foods = (foodsRes.data ?? []) as Food[];
@@ -49,21 +59,86 @@ export default async function AdminPage({
     ((usageRes.data ?? []) as { food_id: string }[]).map((row) => row.food_id)
   );
 
+  // النطاق مطفأ افتراضياً: بلا صف في settings تبقى الحقول فارغة
+  const dailyMin = Number(settingsRes.data?.daily_min) || "";
+  const dailyMax = Number(settingsRes.data?.daily_max) || "";
+  const styleRaw = String(settingsRes.data?.progress_style ?? "");
+  const progressStyle = (PROGRESS_STYLES as readonly string[]).includes(styleRaw)
+    ? styleRaw
+    : DEFAULT_PROGRESS_STYLE;
+
   const activeFoods = foods.filter((food) => !food.is_archived);
   const archivedFoods = foods.filter((food) => food.is_archived);
   const undoFood = undo ? foods.find((food) => food.id === undo) : undefined;
 
   return (
-    <main className="mx-auto w-full max-w-md px-5 pb-12 pt-4 space-y-6">
-      <header className="flex items-center justify-between">
-        <h1 className="font-bold">إدارة الأكلات</h1>
-        <Link
-          href="/"
-          className="text-sm text-muted min-h-11 inline-flex items-center px-1"
+    <main className="mx-auto w-full max-w-md px-5 pb-12 pt-4 space-y-6 page-in">
+      <Header current="foods" />
+
+      <h1 className="font-bold px-1">أكلاتي</h1>
+
+      {/* النطاق اليومي: اختياري ومحايد (CLAUDE.md §1) */}
+      <section className="rounded-3xl bg-surface border border-line p-5 space-y-3">
+        <h2 className="font-bold">النطاق اليومي</h2>
+        <p className="text-sm text-muted">
+          اختياري، ومطفأ ما دام فارغاً. امسحي الرقمين لإخفائه.
+        </p>
+        {/* key يعيد تركيب النموذج بعد كل حفظ: الحقول غير المُدارة (defaultValue)
+            لا تلتقط القيم الجديدة بعد إعادة التصيير بدونه، فيبدو الحفظ
+            وكأنه لم يحدث رغم نجاحه في قاعدة البيانات */}
+        <form
+          key={`${dailyMin}-${dailyMax}-${progressStyle}`}
+          action={updateSettings}
+          className="space-y-3"
         >
-          الرئيسية
-        </Link>
-      </header>
+          <div className="flex gap-3">
+            <label className="flex-1 space-y-1">
+              <span className="text-sm text-muted">الحد الأدنى</span>
+              <input
+                name="daily_min"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                step="any"
+                defaultValue={dailyMin}
+                className={inputClass}
+              />
+            </label>
+            <label className="flex-1 space-y-1">
+              <span className="text-sm text-muted">الحد الأعلى</span>
+              <input
+                name="daily_max"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                step="any"
+                defaultValue={dailyMax}
+                className={inputClass}
+              />
+            </label>
+          </div>
+          <label className="block space-y-1">
+            <span className="text-sm text-muted">شكل مؤشر اليوم</span>
+            <select
+              name="progress_style"
+              defaultValue={progressStyle}
+              className={inputClass}
+            >
+              {PROGRESS_STYLES.map((style) => (
+                <option key={style} value={style}>
+                  {PROGRESS_STYLE_LABELS[style]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="submit"
+            className="w-full h-12 rounded-xl bg-accent text-accent-ink text-base font-medium"
+          >
+            حفظ
+          </button>
+        </form>
+      </section>
 
       <section className="rounded-3xl bg-surface border border-line p-5 space-y-3">
         <h2 className="font-bold">إضافة أكلة جديدة</h2>

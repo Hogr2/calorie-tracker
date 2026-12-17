@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { hasDatabase } from "@/lib/supabase";
 
 const COOKIE_NAME = "session";
 const MAX_AGE_SECONDS = 365 * 24 * 60 * 60; // سنة
@@ -34,9 +35,18 @@ function safeEqual(a: string, b: string): boolean {
   return timingSafeEqual(hashA, hashB);
 }
 
-export async function login(password: string): Promise<boolean> {
-  const expected = process.env.APP_PASSWORD;
-  if (!expected || !safeEqual(password, expected)) {
+// مفتاح الرابط الخاص. ACCESS_KEY أقصر من 24 حرفاً يُرفض لأن تخمينه ممكن.
+// بلا ACCESS_KEY تُستخدم كلمة المرور القديمة APP_PASSWORD من الإعداد السابق.
+export function accessKey(): string | null {
+  const key = process.env.ACCESS_KEY;
+  if (key) return key.length >= 24 ? key : null;
+  return process.env.APP_PASSWORD || null;
+}
+
+// لا شاشة دخول: رابط خاص /enter?k=… يفتح الجلسة لسنة
+export async function enterWithKey(key: string): Promise<boolean> {
+  const expected = accessKey();
+  if (!expected || !safeEqual(key, expected)) {
     return false;
   }
 
@@ -81,13 +91,10 @@ export async function getSession(): Promise<boolean> {
   }
 }
 
+// بلا قاعدة بيانات لا يوجد على الخادم ما يُحمى: التطبيق مفتوح مباشرة
 export async function requireAuth(): Promise<void> {
+  if (!hasDatabase()) return;
   if (!(await getSession())) {
     redirect("/login");
   }
-}
-
-export async function logout(): Promise<void> {
-  const store = await cookies();
-  store.delete(COOKIE_NAME);
 }

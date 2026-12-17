@@ -11,7 +11,6 @@ const plexArabic = IBM_Plex_Sans_Arabic({
 export const metadata: Metadata = {
   title: "سعرات",
   description: "دفتر سعرات شخصي",
-  manifest: "/manifest.json",
   icons: {
     // iOS يقرأ أيقونة الشاشة الرئيسية من هذا الوسم فقط، لا من manifest
     apple: "/apple-touch-icon.png",
@@ -44,6 +43,14 @@ export default function RootLayout({
       dir="rtl"
       className={`${plexArabic.variable} h-full antialiased`}
     >
+      <head>
+        {/* بالكوكي: أيقونة الشاشة الرئيسية تحمل الرابط الخاص (app-manifest) */}
+        <link
+          rel="manifest"
+          href="/app-manifest"
+          crossOrigin="use-credentials"
+        />
+      </head>
       <body className="min-h-full flex flex-col font-sans" suppressHydrationWarning>
         {/* عمود المحتوى الكريمي: على الجوال يملأ الشاشة، وعلى الشاشات
             العريضة يجلس على أرضية أعمق قليلاً (DESIGN.md §4) */}
