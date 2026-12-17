@@ -2,7 +2,7 @@ import { createServiceClient } from "@/lib/supabase";
 
 // خطة Supabase المجانية توقف المشروع بعد أسبوع تقريباً من قلة النشاط.
 // Vercel Cron يستدعي هذا المسار يومياً (vercel.json) ليقرأ من كل جدول.
-// لا يُرجع أي بيانات، ولا يعمل إلا بترويسة CRON_SECRET التي يرسلها Vercel.
+// مفتوح بلا مفتاح عمداً: قراءة خفيفة تُرجع نجاحاً أو فشلاً فقط، بلا أي بيانات.
 export const dynamic = "force-dynamic";
 
 const TABLES = [
@@ -14,12 +14,7 @@ const TABLES = [
   "saved_meal_items",
 ] as const;
 
-export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
-    return Response.json({ ok: false }, { status: 401 });
-  }
-
+export async function GET() {
   const supabase = createServiceClient();
   for (const table of TABLES) {
     const { error } = await supabase.from(table).select("id").limit(1);

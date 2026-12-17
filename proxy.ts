@@ -26,7 +26,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // يستثني: /login و/enter و/app-manifest، مسار /api/keep-alive (محمي بـ CRON_SECRET)، ملفات Next الداخلية، الأيقونة، وأي ملف ساكن له امتداد
+  // يستثني: /login و/enter و/app-manifest، مسار /api/keep-alive (لا يُرجع بيانات)، ملفات Next الداخلية، الأيقونة، وأي ملف ساكن له امتداد
   // (لاحقاً: أضف manifest الـ PWA وservice worker هنا عند بنائهما)
   matcher: ["/((?!_next|login|api/keep-alive$|enter$|app-manifest$|favicon\\.ico|.*\\..*).*)"],
 };
