@@ -233,7 +233,10 @@ export async function deleteFood(formData: FormData) {
   revalidatePath("/");
 }
 
-export async function updateSettings(formData: FormData) {
+// يُرجع تلميحاً للعرض عند مدخلات ناقصة، أو null عند النجاح
+export async function updateSettings(
+  formData: FormData
+): Promise<string | null> {
   await requireAuth();
 
   // الحقلان فارغان = إطفاء النطاق كلياً
@@ -247,7 +250,7 @@ export async function updateSettings(formData: FormData) {
     }
     revalidatePath("/");
     revalidatePath("/admin");
-    return;
+    return null;
   }
 
   const daily_min = Number(formData.get("daily_min"));
@@ -260,7 +263,7 @@ export async function updateSettings(formData: FormData) {
     daily_min <= 0 ||
     daily_max < daily_min
   ) {
-    throw new Error("نطاق غير صالح: الحد الأدنى يجب أن يكون أكبر من صفر وأقل من الأعلى أو يساويه");
+    return "اكتبي رقمين، والأدنى أصغر من الأعلى";
   }
   if (!(PROGRESS_STYLES as readonly string[]).includes(progress_style)) {
     throw new Error("شكل مؤشر غير معتمد");
@@ -278,6 +281,7 @@ export async function updateSettings(formData: FormData) {
 
   revalidatePath("/");
   revalidatePath("/admin");
+  return null;
 }
 
 // التحقق المشترك لوجبة محفوظة (إنشاء وتعديل — نسختان ستنجرفان).

@@ -1,16 +1,16 @@
 import { redirect } from "next/navigation";
 import { createServiceClient, hasDatabase } from "@/lib/supabase";
 import { requireAuth } from "@/lib/auth";
-import { addFood, unarchiveFood, deleteFood, updateSettings } from "@/app/actions";
+import { addFood, unarchiveFood, deleteFood } from "@/app/actions";
 import {
   DEFAULT_PROGRESS_STYLE,
   PROGRESS_STYLES,
-  PROGRESS_STYLE_LABELS,
 } from "@/lib/settings";
 import CategorySelect from "@/app/admin/category-select";
 import Header from "@/app/header";
 import DatabaseDown from "@/app/database-down";
 import FoodList, { FoodItem, PortionItem } from "@/app/admin/food-list";
+import RangeForm from "@/app/admin/range-form";
 import UndoChip from "@/app/admin/undo-chip";
 
 export const dynamic = "force-dynamic";
@@ -83,61 +83,11 @@ export default async function AdminPage({
         <p className="text-sm text-muted">
           اختياري، ومطفأ ما دام فارغاً. امسحي الرقمين لإخفائه.
         </p>
-        {/* key يعيد تركيب النموذج بعد كل حفظ: الحقول غير المُدارة (defaultValue)
-            لا تلتقط القيم الجديدة بعد إعادة التصيير بدونه، فيبدو الحفظ
-            وكأنه لم يحدث رغم نجاحه في قاعدة البيانات */}
-        <form
-          key={`${dailyMin}-${dailyMax}-${progressStyle}`}
-          action={updateSettings}
-          className="space-y-3"
-        >
-          <div className="flex gap-3">
-            <label className="flex-1 space-y-1">
-              <span className="text-sm text-muted">الحد الأدنى</span>
-              <input
-                name="daily_min"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                step="any"
-                defaultValue={dailyMin}
-                className={inputClass}
-              />
-            </label>
-            <label className="flex-1 space-y-1">
-              <span className="text-sm text-muted">الحد الأعلى</span>
-              <input
-                name="daily_max"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                step="any"
-                defaultValue={dailyMax}
-                className={inputClass}
-              />
-            </label>
-          </div>
-          <label className="block space-y-1">
-            <span className="text-sm text-muted">شكل مؤشر اليوم</span>
-            <select
-              name="progress_style"
-              defaultValue={progressStyle}
-              className={inputClass}
-            >
-              {PROGRESS_STYLES.map((style) => (
-                <option key={style} value={style}>
-                  {PROGRESS_STYLE_LABELS[style]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            type="submit"
-            className="w-full h-12 rounded-xl bg-accent text-accent-ink text-base font-medium"
-          >
-            حفظ
-          </button>
-        </form>
+        <RangeForm
+          dailyMin={String(dailyMin)}
+          dailyMax={String(dailyMax)}
+          progressStyle={progressStyle}
+        />
       </section>
 
       <section className="rounded-3xl bg-surface border border-line p-5 space-y-3">
